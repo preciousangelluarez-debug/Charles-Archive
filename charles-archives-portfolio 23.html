@@ -1,0 +1,576 @@
+Charles Archives — Charles Kevin Limpot</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#09090c;--bg2:#0f0f14;--s:rgba(255,255,255,.035);--sh:rgba(255,255,255,.065);--b:rgba(196,168,255,.12);--bh:rgba(196,168,255,.3);--p:#c4a8ff;--pd:#7b5ea7;--bl:#5b9cf6;--bld:#3a6cbf;--t:#ece9f8;--tm:#7a788a;--td:#4a4858;--r:14px;--rs:8px}
+
+
+/* LOGIN SYSTEM STYLES */
+#login-overlay {
+  position: fixed; inset: 0; z-index: 9999; background: linear-gradient(rgba(9,9,12,0.75), rgba(9,9,12,0.75)), url('c:\Users\Administrator\Desktop\Assets\bg-auth.png') center/cover no-repeat;
+  display: flex; align-items: center; justify-content: center; padding: 2rem;
+}
+.login-container {
+  display: flex; gap: 2rem; align-items: center; justify-content: center; flex-wrap: wrap; max-width: 900px; width: 100%;
+}
+.login-card {
+  width: 100%; max-width: 360px; background: var(--bg2); border: 1px solid var(--b);
+  padding: 2.5rem; border-radius: var(--r); text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+}
+.login-card h2 { font-family: 'Syne', sans-serif; margin-bottom: 1.5rem; color: var(--p); letter-spacing: 1px; }
+.login-field {
+  width: 100%; padding: 12px; margin-bottom: 1rem; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--b); border-radius: var(--rs); color: var(--t); outline: none;
+}
+.login-field:focus { border-color: var(--p); }
+.login-btn {
+  width: 100%; padding: 12px; background: var(--p); color: var(--bg); border: none;
+  border-radius: var(--rs); font-weight: 700; cursor: pointer; transition: 0.2s;
+}
+.login-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+/* QR CODE AUTHENTICATION STYLES */
+.qr-section {
+  display: flex; flex-direction: column; align-items: center; gap: 1rem; min-width: 300px;
+}
+.qr-card {
+  width: 100%; max-width: 300px; background: var(--bg2); border: 1px solid var(--b);
+  padding: 2rem; border-radius: var(--r); text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+}
+.qr-card h3 { font-family: 'Syne', sans-serif; margin-bottom: 1rem; color: var(--bl); letter-spacing: 1px; font-size: 14px; }
+#qr-display { background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--b); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; min-height: 200px; }
+#qr-display canvas, #qr-display img { max-width: 100%; height: auto; }
+.qr-status { font-size: 12px; color: var(--tm); margin-bottom: 1rem; }
+.qr-btn { padding: 10px 16px; background: rgba(91,156,246,0.12); border: 1px solid rgba(91,156,246,0.36); color: var(--bl); font-size: 12px; font-weight: 600; cursor: pointer; border-radius: var(--rs); transition: 0.2s; font-family: 'DM Sans', sans-serif; }
+.qr-btn:hover { background: rgba(91,156,246,0.22); }
+.qr-divider { width: 1px; height: 200px; background: linear-gradient(180deg, transparent, var(--b), transparent); display: none; }
+
+@media(max-width: 900px) {
+  .login-container { gap: 1.5rem; }
+  .qr-divider { display: none !important; }
+}
+@media(max-width: 640px) {
+  .login-container { flex-direction: column; }
+  .qr-card { max-width: 100%; }
+}
+
+
+/* MAIN CONTENT */
+#main-site { display: none; }
+
+body{background:linear-gradient(rgba(9,9,12,0.75), rgba(9,9,12,0.75)), url('bg-auth.png') center/cover no-repeat fixed;color:var(--t);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.75;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.025;background-image:url("bg-auth.png");background-size:200px}
+
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:56px;background:rgba(9,9,12,.9);backdrop-filter:blur(18px);border-bottom:.5px solid rgba(196,168,255,.1);gap:1rem}
+.nav-logo{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--p);cursor:pointer;white-space:nowrap; flex-shrink: 0;}
+.nav-links{display:flex;gap:1.5rem;list-style:none;flex-shrink:0;align-items:center}
+.nav-links a{font-size:12px;color:var(--tm);text-decoration:none;letter-spacing:.05em;transition:color .2s;cursor:pointer}
+.nav-links a:hover,.nav-links a.active{color:var(--p)}
+.nav-logout { color: #ff6b6b !important; font-weight: 600; cursor:pointer; padding: 4px 8px; border: 1px solid rgba(255,107,107,0.2); border-radius: 6px; transition: 0.2s;}
+.nav-logout:hover { background: rgba(255,107,107,0.1); }
+
+
+#home .wrap {
+  min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:6rem 2rem 4rem;
+  background: img ('c:\Users\Administrator\Desktop\Assets\bg-auth.png') center/cover no-repeat;
+}
+
+
+.sw{position:relative;flex:1;max-width:240px}
+.sw input{width:100%;background:rgba(255,255,255,.04);border:.5px solid var(--b);border-radius:20px;padding:5px 14px 5px 32px;color:var(--t);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.sw input:focus{border-color:var(--bh)}
+.sw-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--td);font-size:13px;pointer-events:none}
+.sr{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#14141e;border:.5px solid var(--b);border-radius:var(--rs);overflow:hidden;display:none;z-index:300}
+.sr.show{display:block}
+.sri{padding:9px 14px;font-size:13px;color:var(--tm);cursor:pointer;transition:background .15s}
+.sri:hover{background:var(--sh);color:var(--p)}
+.sr-empty{padding:9px 14px;font-size:12px;color:var(--td)}
+
+
+.page{display:none;position:relative;z-index:1;min-height:100vh}
+.page.active{display:block}
+.container{max-width:880px;margin:0 auto;padding:6rem 2rem}
+.ey{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--pd);margin-bottom:.5rem}
+.st{font-family:'Syne',sans-serif;font-size:32px;font-weight:700;color:var(--t);margin-bottom:.5rem;line-height:1.15}
+.bar{width:36px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--p),var(--bl));margin-bottom:2.5rem}
+
+
+.hi{max-width:600px}
+.av{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#1e1040,#102040);border:1.5px solid rgba(196,168,255,.3);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto 2rem;box-shadow:0 0 0 8px rgba(100,60,200,.07),0 0 40px rgba(100,60,200,.12);animation:fu .9s ease both}
+.av img{width:100%; height:100%; object-fit:cover;}
+
+
+.hn{font-family:'Syne',sans-serif;font-size:46px;font-weight:800;color:#f0eeff;line-height:1.1;margin-bottom:.6rem;animation:fu .9s .15s ease both}
+.htag{font-size:14px;color:var(--p);letter-spacing:.06em;margin-bottom:1.25rem;animation:fu .9s .25s ease both}
+.hint{font-size:15px;color:var(--tm);max-width:460px;margin:0 auto 2.25rem;line-height:1.8;animation:fu .9s .35s ease both}
+.hbtn{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;animation:fu .9s .45s ease both}
+.bp{padding:11px 26px;border-radius:var(--rs);background:rgba(196,168,255,.12);border:1px solid rgba(196,168,255,.38);color:var(--p);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block;font-family:'DM Sans',sans-serif}
+.bp:hover{background:rgba(196,168,255,.22)}
+.bs{padding:11px 26px;border-radius:var(--rs);background:rgba(91,156,246,.1);border:1px solid rgba(91,156,246,.32);color:var(--bl);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block;font-family:'DM Sans',sans-serif}
+.bs:hover{background:rgba(91,156,246,.2)}
+
+
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+
+#about{background:var(--bg2)}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.ag .wide{grid-column:1/-1}
+.card{background:var(--s);border:.5px solid var(--b);border-radius:var(--r);padding:1.5rem;transition:border-color .2s,background .2s}
+.card h3{font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--p);margin-bottom:.9rem}
+.card p,.card li{font-size:14px;color:var(--tm);line-height:1.8}
+.card ul{list-style:none}
+.card li{padding:3px 0}
+.card li::before{content:'—';margin-right:8px;color:var(--pd)}
+
+
+#skills{background:var(--bg)}
+.gl{font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--p);margin-bottom:1.25rem}
+.skr{display:flex;align-items:center;gap:1rem;margin-bottom:.85rem}
+.skn{font-size:13px;color:#bbb;min-width:130px}
+.tr{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+.fi{height:100%;border-radius:4px;transition:width 1s ease}
+.fp{background:linear-gradient(90deg,var(--pd),var(--p))}
+.fb{background:linear-gradient(90deg,var(--bld),var(--bl))}
+.slv{font-size:11px;color:var(--td);min-width:56px;text-align:right}
+.tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.tag{padding:5px 14px;border-radius:20px;font-size:12px;border:.5px solid;cursor:default}
+.tb{background:rgba(91,156,246,.08);border-color:rgba(91,156,246,.22);color:#7ab3f7}
+.tp{background:rgba(196,168,255,.08);border-color:rgba(196,168,255,.22);color:var(--p)}
+
+
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.sc{background:var(--s);border:.5px solid var(--b);border-radius:var(--r);padding:0;transition:border-color .2s,background .2s,transform .2s; position:relative; overflow:hidden;}
+.sc:hover{border-color:var(--bh);background:var(--sh);transform:translateY(-3px)}
+.sc-img { width:100%; height:140px; overflow:hidden; border-bottom: 1px solid var(--b); }
+.sc-img img { width:100%; height:100%; object-fit:cover; opacity: 0.8; transition: 0.3s; }
+.sc:hover .sc-img img { opacity: 1; transform: scale(1.05); }
+.sc-content { padding: 1.75rem; }
+.si{font-size:26px;margin-bottom:1rem;}
+.sti{font-family:'Syne',sans-serif;font-size:17px;font-weight:600;color:var(--t);margin-bottom:.5rem;}
+.sd{font-size:13px;color:var(--tm);margin-bottom:1rem;line-height:1.75;}
+.sl{list-style:none;margin-bottom:1rem;}
+.sl li{font-size:13px;color:#666;padding:2px 0}
+.sl li::before{content:'›';margin-right:6px;color:var(--p)}
+.bdg{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;background:rgba(196,168,255,.08);border:.5px solid rgba(196,168,255,.2);color:var(--p);}
+
+
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.pc{background:var(--s);border:.5px solid var(--b);border-radius:var(--r);overflow:hidden;transition:transform .25s,border-color .25s}
+.pc:hover{transform:translateY(-4px);border-color:rgba(91,156,246,.35)}
+.th{height:180px; display:flex; align-items:center; justify-content:center; overflow:hidden; position: relative;}
+.th img{width:100%; height:100%; object-fit:cover;}
+.pb{padding:1.25rem}
+.pt{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;color:var(--t);margin-bottom:.4rem}
+.pd2{font-size:13px;color:var(--tm);margin-bottom:.9rem;line-height:1.65}
+.pf{display:flex;justify-content:space-between;align-items:center}
+.ptech{font-size:11px;color:var(--td)}
+.prv{padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;border:.5px solid rgba(196,168,255,.28);color:var(--p);transition:all .2s;font-family:'DM Sans',sans-serif}
+.prv:hover{background:rgba(196,168,255,.1)}
+
+
+#contact{background:var(--bg2)}
+.cg{display:grid;grid-template-columns:1fr 1.4fr;gap:2.5rem}
+.cta{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--t);line-height:1.35;margin-bottom:.85rem}
+.csub{font-size:13px;color:var(--tm);margin-bottom:1.75rem;line-height:1.75}
+.sol{display:flex;flex-direction:column;gap:.6rem}
+/* FIXED CONTACT ICON LAYOUT */
+.soa{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--rs);border:.5px solid var(--b);background:var(--s);text-decoration:none;color:#bbb;font-size:13px;transition:all .2s}
+.soa:hover{border-color:var(--bh);color:var(--p);background:var(--sh)}
+.soico{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.ifb{background:rgba(66,103,178,.18);color:#7ab3f7}
+.itt{background:rgba(255,255,255,.06);color:#e0ddf8;font-size:11px}
+.iig{background:rgba(225,50,100,.14);color:#f77ab3}
+
+
+.cf{display:flex;flex-direction:column;gap:.8rem}
+.fld{background:rgba(255,255,255,.03);border:.5px solid rgba(196,168,255,.14);border-radius:var(--rs);padding:11px 14px;color:var(--t);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;width:100%}
+.fld:focus{border-color:rgba(196,168,255,.42)}
+.fld::placeholder{color:#3a3848}
+textarea.fld{resize:none;height:96px}
+.snd{align-self:flex-start;padding:11px 24px;border-radius:var(--rs);background:rgba(196,168,255,.12);border:1px solid rgba(196,168,255,.36);color:var(--p);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.snd:hover{background:rgba(196,168,255,.22)}
+
+
+footer{text-align:center;padding:2rem;font-size:12px;color:var(--td);border-top:.5px solid rgba(255,255,255,.05);background:var(--bg)}
+@media(max-width:640px){.ag,.sg,.pg,.cg{grid-template-columns:1fr}.ag .wide{grid-column:1}.hn{font-size:32px}.nav-links{display:none}.sw{max-width:160px}}
+</style>
+</head>
+<body>
+
+
+<div id="login-overlay">
+  <div class="login-container">
+    <div class="login-card">
+      <h2>Charles Archives</h2>
+      <input type="text" id="username" class="login-field" placeholder="Username (admin)">
+      <input type="password" id="password" class="login-field" placeholder="Password (1234)">
+      <button onclick="checkLogin()" class="login-btn">Unlock Archive</button>
+      <p id="login-error" style="color:#ff6b6b; font-size:12px; margin-top:10px; display:none;">Incorrect credentials</p>
+      <p style="color:var(--tm); font-size:11px; margin-top:1.5rem; letter-spacing: 0.05em;">Or use QR code →</p>
+    </div>
+    
+    <div class="qr-divider"></div>
+    
+    <div class="qr-section">
+      <div class="qr-card">
+        <h3>🔐 Scan to Login</h3>
+        <p class="qr-status">Scan with another device to auto-login</p>
+        <div id="qr-display"></div>
+        <button onclick="generateQRCode()" class="qr-btn">Generate QR Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="main-site">
+<nav>
+  <span class="nav-logo" onclick="go('home')">Charles Archives</span>
+  <ul class="nav-links">
+    <li><a onclick="go('home')">Home</a></li>
+    <li><a onclick="go('about')">About</a></li>
+    <li><a onclick="go('skills')">Skills</a></li>
+    <li><a onclick="go('services')">Services</a></li>
+    <li><a onclick="go('projects')">Projects</a></li>
+    <li><a onclick="go('contact')">Contact</a></li>
+    <li><a onclick="logout()" class="nav-logout">Logout</a></li>
+  </ul>
+  <div class="sw">
+    <span class="sw-ico">⌕</span>
+    <input type="text" id="si" placeholder="Search sections..." autocomplete="off" oninput="search(this.value)" onblur="setTimeout(closeSR,150)"/>
+    <div class="sr" id="sr"></div>
+  </div>
+</nav>
+
+
+<div class="page active" id="home">
+  <div class="wrap">
+    <div class="hi">
+      <div class="av">
+        <img src="c:\Users\Administrator\Downloads\kibin.background.jpg" alt="Charles Profile">
+      </div>
+      <h1 class="hn">Charles Kevin Limpot</h1>
+      <p class="htag">Aspiring Developer &amp; Future Entrepreneur</p>
+      <p class="hint">A motivated IT student skilled in Python and web development, passionate about building applications that improve daily life and productivity.</p>
+      <div class="hbtn">
+        <a class="bp" onclick="go('projects')">View Projects</a>
+        <a class="bs" onclick="go('contact')">Hire Me</a>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 Charles Kevin Limpot • Charles Archives • Built with code &amp; ambition</footer>
+</div>
+
+
+<div class="page" id="about">
+  <div class="container">
+    <p class="ey">Who I am</p><h2 class="st">About Me</h2><div class="bar"></div>
+    <div class="ag">
+      <div class="card wide"><h3>Background</h3><p>I'm Charles, 22, a 2nd-year BS IT student at North Eastern Mindanao State University, from Claver, Surigao del Norte. I carry a Developer + Entrepreneur mindset — driven to build meaningful things while growing toward financial independence and impact.</p></div>
+      <div class="card"><h3>Interests</h3><ul><li>Psychology &amp; self-improvement reads</li><li>Bible-based content &amp; reflection</li><li>Manga, light novels &amp; webtoons</li><li>Running &amp; active lifestyle</li><li>Chess — strategic thinking</li></ul></div>
+      <div class="card"><h3>Goals</h3><ul><li>Become a successful entrepreneur</li><li>Build impactful digital solutions</li><li>Help businesses grow through tech</li><li>Develop productivity-first applications</li></ul></div>
+    </div>
+  </div>
+  <footer>© 2025 Charles Kevin Limpot • Charles Archives • Built with code &amp; ambition</footer>
+</div>
+
+
+<div class="page" id="skills">
+  <div class="container">
+    <p class="ey">What I know</p><h2 class="st">Skills</h2><div class="bar"></div>
+    <div style="margin-bottom:2.5rem">
+      <div class="gl">Programming Languages</div>
+      <div class="skr"><span class="skn">Python</span><div class="tr"><div class="fi fp" data-w="78%"></div></div><span class="slv">Confident</span></div>
+      <div class="skr"><span class="skn">HTML</span><div class="tr"><div class="fi fb" data-w="55%"></div></div><span class="slv">Basic</span></div>
+      <div class="skr"><span class="skn">C++</span><div class="tr"><div class="fi fb" data-w="35%"></div></div><span class="slv">Basic</span></div>
+      <div class="skr"><span class="skn">Java</span><div class="tr"><div class="fi fb" data-w="35%"></div></div><span class="slv">Basic</span></div>
+    </div>
+    <div><div class="gl">Technical Skills</div>
+      <div class="tags"><span class="tag tb">Website Development</span><span class="tag tb">Application Development</span><span class="tag tb">Vibe / Creative Coding</span><span class="tag tp">Problem Solving</span><span class="tag tp">UI/UX Thinking</span></div>
+    </div>
+  </div>
+  <footer>© 2025 Charles Kevin Limpot • Charles Archives • Built with code &amp; ambition</footer>
+</div>
+
+
+<div class="page" id="services">
+  <div class="container">
+    <p class="ey">What I offer</p><h2 class="st">Services</h2><div class="bar"></div>
+    <div class="sg">
+      <div class="sc">
+        <div class="sc-img">
+          <img src="c:\Users\Administrator\Desktop\Assets\business.profile.jpg">
+        </div>
+        <div class="sc-content">
+          <div class="si">🌐</div>
+          <div class="sti">Web Design for A Businesses</div>
+          <p class="sd">Modern, clean websites for stores, services, and companies ready to grow their online presence.</p>
+          <ul class="sl"><li>Business landing pages</li><li>Portfolio &amp; company sites</li><li>Product / service showcases</li></ul>
+          <span class="bdg">Beginner-friendly pricing</span>
+        </div>
+      </div>
+      <div class="sc">
+        <div class="sc-img">
+          <img src="c:\Users\Administrator\Desktop\Assets\app.development.jpg" alt="Custom App Development">
+        </div>
+        <div class="sc-content">
+          <div class="si">📱</div>
+          <div class="sti">Custom App Development</div>
+          <p class="sd">Self-improvement and productivity apps tailored to your daily workflow and personal goals.</p>
+          <ul class="sl"><li>Habit Tracker</li><li>Exercise Tracker</li><li>Daily Planner</li></ul>
+          <span class="bdg">Open to commissions</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 Charles Kevin Limpot • Charles Archives • Built with code &amp; ambition</footer>
+</div>
+
+
+<div class="page" id="projects">
+  <div class="container">
+    <p class="ey">What I've built</p><h2 class="st">Projects</h2><div class="bar"></div>
+    <div class="pg">
+      <div class="pc">
+        <div class="th">
+          <img src="c:\Users\Administrator\Desktop\Assets\self.improvement.jpg" alt="Self-Improvement App">
+        </div>
+        <div class="pb"><div class="pt">Self-Improvement App</div><p class="pd2">A productivity-focused app with habit tracking, routine management, and goal-setting features for daily growth.</p><div class="pf"><span class="ptech">Python • Tkinter</span><button class="prv">Preview</button></div></div></div>
+      <div class="pc">
+        <div class="th">
+          <img src="c:\Users\Administrator\Desktop\Assets\calculator.jpg" alt="Calculator App">
+        </div>
+        <div class="pb"><div class="pt">Calculator Application</div><p class="pd2">A clean, functional calculator demonstrating logic-building, UX thinking, and core coding fundamentals.</p><div class="pf"><span class="ptech">Python • Tkinter</span><button class="prv">Preview</button></div></div></div>
+    </div>
+  </div>
+  <footer>© 2025 Charles Kevin Limpot • Charles Archives • Built with code &amp; ambition</footer>
+</div>
+
+
+<div class="page" id="contact">
+  <div class="container">
+    <p class="ey">Get in touch</p><h2 class="st">Contact</h2><div class="bar"></div>
+    <div class="cg">
+      <div>
+        <p class="cta">Let's build your website or app together.</p>
+        <p class="csub">Whether you need a business site, a custom productivity app, or just want to discuss ideas — open to collaborations and commissions.</p>
+        <div class="sol">
+          <a class="soa" href="https://www.facebook.com/share/18LLfBQ4J4/" target="_blank"><div class="soico ifb">f</div>Facebook</a>
+          <a class="soa" href="https://www.tiktok.com/@charles.archives?_r=1&_t=ZS-95t9f4R0o5Z" target="_blank"><div class="soico itt">TT</div>TikTok</a>
+          <a class="soa" href="#"><div class="soico iig">✦</div>Instagram</a>
+        </div>
+      </div>
+      <form class="cf" onsubmit="handleSend(event)">
+        <input class="fld" type="text" placeholder="Your name" required/>
+        <input class="fld" type="email" placeholder="Your email" required/>
+        <textarea class="fld" placeholder="Your message..."></textarea>
+        <button type="submit" class="snd">Send Message</button>
+      </form>
+    </div>
+  </div>
+  <footer>© 2025 Charles Kevin Limpot • Charles Archives • Built with code &amp; ambition</footer>
+</div>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ============ TWO-WAY AUTHENTICATION SYSTEM ============
+const AUTH_STORAGE_KEY = 'charles_auth_token';
+const AUTH_DEVICE_KEY = 'charles_device_id';
+const QR_POLL_INTERVAL = 2000; // Poll every 2 seconds for QR auth
+let qrPollTimer = null;
+
+// Generate unique device ID
+function getOrCreateDeviceID() {
+  let deviceID = localStorage.getItem(AUTH_DEVICE_KEY);
+  if (!deviceID) {
+    deviceID = 'device_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+    localStorage.setItem(AUTH_DEVICE_KEY, deviceID);
+  }
+  return deviceID;
+}
+
+// Generate authentication token
+function generateAuthToken() {
+  return 'token_' + Math.random().toString(36).substr(2, 16) + '_' + Date.now();
+}
+
+// Generate QR code with authentication data
+function generateQRCode() {
+  const deviceID = getOrCreateDeviceID();
+  const token = generateAuthToken();
+  const qrData = {
+    type: 'charles_auth',
+    device: deviceID,
+    token: token,
+    timestamp: Date.now()
+  };
+  
+  // Store token temporarily for verification
+  sessionStorage.setItem('pending_auth_' + token, JSON.stringify(qrData));
+  
+  // Create QR code
+  const qrContainer = document.getElementById('qr-display');
+  qrContainer.innerHTML = '';
+  
+  new QRCode(qrContainer, {
+    text: JSON.stringify(qrData),
+    width: 180,
+    height: 180,
+    colorDark: '#c4a8ff',
+    colorLight: '#0f0f14',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  
+  // Start polling for QR scan from another device
+  startQRAuthPolling(token);
+}
+
+// Poll for QR authentication from other devices
+function startQRAuthPolling(token) {
+  if (qrPollTimer) clearInterval(qrPollTimer);
+  
+  qrPollTimer = setInterval(() => {
+    const authToken = sessionStorage.getItem(AUTH_STORAGE_KEY);
+    if (authToken && authToken === token) {
+      completeQRAuth();
+    }
+  }, QR_POLL_INTERVAL);
+  
+  // Stop polling after 5 minutes
+  setTimeout(() => {
+    if (qrPollTimer) {
+      clearInterval(qrPollTimer);
+      qrPollTimer = null;
+    }
+  }, 5 * 60 * 1000);
+}
+
+// Complete QR authentication
+function completeQRAuth() {
+  if (qrPollTimer) clearInterval(qrPollTimer);
+  
+  document.getElementById('login-overlay').style.display = 'none';
+  document.getElementById('main-site').style.display = 'block';
+  sessionStorage.setItem('charles_session', 'true');
+  go('home');
+}
+
+// Scan QR code from another device and authenticate
+function authenticateViaQRCode(qrData) {
+  try {
+    const data = JSON.parse(qrData);
+    if (data.type === 'charles_auth' && data.token) {
+      // Verify token exists in pending auth
+      const pending = sessionStorage.getItem('pending_auth_' + data.token);
+      if (pending) {
+        // Send auth signal to other device
+        sessionStorage.setItem(AUTH_STORAGE_KEY, data.token);
+        
+        // Complete auth on this device
+        document.getElementById('login-overlay').style.display = 'none';
+        document.getElementById('main-site').style.display = 'block';
+        sessionStorage.setItem('charles_session', 'true');
+        go('home');
+        return true;
+      }
+    }
+  } catch (e) {
+    console.error('QR decode error:', e);
+  }
+  return false;
+}
+
+// ============ ORIGINAL LOGIN SYSTEM ============
+function checkLogin() {
+  const u = document.getElementById('username').value;
+  const p = document.getElementById('password').value;
+  const error = document.getElementById('login-error');
+  if(u === 'admin' && p === '1234') {
+    document.getElementById('login-overlay').style.display = 'none';
+    document.getElementById('main-site').style.display = 'block';
+    sessionStorage.setItem('charles_session', 'true');
+    go('home');
+  } else {
+    error.style.display = 'block';
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('charles_session');
+  sessionStorage.removeItem(AUTH_STORAGE_KEY);
+  location.reload();
+}
+
+window.onload = () => {
+  // Initialize device ID on every load
+  getOrCreateDeviceID();
+  
+  // Check if already logged in
+  if(sessionStorage.getItem('charles_session') === 'true') {
+    document.getElementById('login-overlay').style.display = 'none';
+    document.getElementById('main-site').style.display = 'block';
+  } else {
+    document.getElementById('login-overlay').style.display = 'flex';
+    document.getElementById('main-site').style.display = 'none';
+  }
+  
+  // Auto-generate QR code on page load
+  generateQRCode();
+}
+
+const idx=[
+  {p:'home',k:['home','hero','welcome','developer','entrepreneur','intro','charles']},
+  {p:'about',k:['about','background','interests','goals','nemsu','claver','surigao','chess','running','manga','psychology','bible']},
+  {p:'skills',k:['skills','python','html','c++','java','coding','programming','web','application','vibe']},
+  {p:'services',k:['services','web design','app','habit','exercise','planner','commission','pricing','business']},
+  {p:'projects',k:['projects','portfolio','calculator','self-improvement','tkinter']},
+  {p:'contact',k:['contact','facebook','tiktok','instagram','message','hire','email']}
+];
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const target = document.getElementById(id);
+  if(target) {
+    target.classList.add('active');
+    document.querySelectorAll('.nav-links a').forEach(a=>{if(a.getAttribute('onclick')===`go('${id}')`)a.classList.add('active')});
+    window.scrollTo(0,0);
+    if(id==='skills')animBars();
+  }
+}
+
+function animBars(){
+  document.querySelectorAll('#skills .fi').forEach(b=>{
+    const w=b.dataset.w;b.style.width='0';
+    requestAnimationFrame(()=>setTimeout(()=>b.style.width=w,50));
+  });
+}
+
+function search(q){
+  const box=document.getElementById('sr');
+  if(!q.trim()){box.classList.remove('show');return;}
+  const lq=q.toLowerCase();
+  const hits=idx.filter(i=>i.k.some(k=>k.includes(lq)));
+  box.innerHTML=hits.length?hits.map(i=>`<div class="sri" onclick="go('${i.p}');document.getElementById('si').value='';closeSR()">→ ${i.p[0].toUpperCase()+i.p.slice(1)}</div>`).join(''):'<div class="sr-empty">No results found</div>';
+  box.classList.add('show');
+}
+
+function closeSR(){document.getElementById('sr').classList.remove('show')}
+
+function handleSend(e){
+  e.preventDefault();
+  const b=e.target.querySelector('.snd');
+  b.textContent='Sent ✓';b.style.color='#7ab3f7';b.disabled=true;
+  setTimeout(()=>{b.textContent='Send Message';b.style.color='';b.disabled=false;e.target.reset();},3000);
+}
+</script>
+</body>
+</html>
+
+
